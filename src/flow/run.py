@@ -752,7 +752,7 @@ class Runner:
         友人の PC で処理したパックの判定(friendapp の .verdict.json)に、ユーザーの PC の届けた記録と同じ項目を載せるため(10-27)。失敗しても {}"""
         out = {}
         try:
-            v = self._video(run)
+            v = {} if run.source_path else self._video(run)   # 依頼の動画(file)はスタジオに配信が無い(引くと StepError のログが毎回出ていた。11-20)
             vid = str(run.video_id or "")
             if vid and not vid.startswith(("file:", "/")) and len(vid) <= 64:
                 out["videoId"] = vid

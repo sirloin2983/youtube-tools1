@@ -367,6 +367,17 @@ class TestRun(unittest.TestCase):
         h._video = lambda run: (_ for _ in ()).throw(R.StepError("落ちた"))
         self.assertEqual(h._pack_source(run, {"markId": "m1"}), {})   # 引けなくてもパックは作る
 
+    def test_pack_source_file_run_skips_studio(self):
+        """依頼の動画(file)はスタジオの配信を引かない(引くと StepError のログが毎回出ていた。11-20)。版の印は載せる"""
+        from ytt import version as V
+        h = R.Runner(FakeClient(), poll=0, sleep=lambda s: None)
+        run = R.Run.from_input({"path": "/x/a.mp4"})
+        h._video = lambda run: (_ for _ in ()).throw(AssertionError("引いた"))
+        logs = []
+        h.log = logs.append
+        self.assertEqual(h._pack_source(run, {"path": "", "markId": ""}), {"tool": {"version": V.VERSION, "settings": {}}})
+        self.assertEqual(logs, [])
+
     def test_doc_pack_hint_shapes(self):
         """届けた先の形: ライブでない文書・壊れた clip でも path は残し、markId は ""(友人の動画の依頼はスタジオのマークが無い)"""
         self.assertEqual(R.doc_pack_hint({"sourcePath": "/x/a.mp4"}), {"path": "/x/a.mp4", "markId": ""})
