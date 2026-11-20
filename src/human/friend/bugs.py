@@ -355,24 +355,31 @@ def delivered(sync_folder, app_dir, rid):
         return "届けた記録にあります"
     if _made_runs(app_dir, rid):
         return "友人の PC で作った結果が届いています"
+    if _made_runs(app_dir, rid, state="cancelled"):
+        return "友人の PC で取り消されました"
     return ""
 
 
-def _failed_run(run_dir):
-    """送り返しの実行のフォルダが、失敗だけの記録か(run.json が error でパック 0 本。友人の PC は失敗した実行も診断のために送り返す)。
-    読めない・run.json が無い物は作れた扱い(二重に届けない側に倒す)"""
+def _failed_run(run_dir, state="error"):
+    """送り返しの実行のフォルダが、作れなかった記録か(run.json が error か cancelled でパック 0 本。友人の PC は失敗した実行も
+    診断のために送り返す。新しい友人のアプリは取り消した依頼を cancelled で送る)。state: 見る run.json の state("error"・
+    "cancelled"・None = どちらも)。読めない・run.json が無い物は作れた扱い(二重に届けない側に倒す)"""
     run = fsio.read_json_or(os.path.join(run_dir, "run.json"), None)
-    return isinstance(run, dict) and run.get("state") == "error" and not run.get("packs")
+    want = ("error", "cancelled") if state is None else (state,)
+    return isinstance(run, dict) and run.get("state") in want and not run.get("packs")
 
 
-def _made_runs(app_dir, rid):
-    """その依頼 id の友人の送り返しのうち、作れた実行のフォルダの並び(verdicts・notices と失敗だけの記録は除く。11-05 友人の
-    書き出しの失敗の記録を「作れた」と読んで引き継がなかった)"""
+def _made_runs(app_dir, rid, state=None):
+    """その依頼 id の友人の送り返しのうち、作れた実行のフォルダの並び(verdicts・notices と、作れなかった記録 = 失敗・取り消しで
+    パック 0 本は除く。11-05 友人の書き出しの失敗の記録を「作れた」と読んで引き継がなかった)。state を渡すと、その state で
+    作れなかった実行のフォルダの並び("cancelled" = 取り消された実行)"""
     out = []
     for d in glob.glob(os.path.join(app_dir, "friend-returns", "*", rid)):
         for n in os.listdir(d):
             x = os.path.join(d, n)
-            if n not in ("verdicts", "notices") and os.path.isdir(x) and not _failed_run(x):
+            if n in ("verdicts", "notices") or not os.path.isdir(x):
+                continue
+            if (state is None and not _failed_run(x, None)) or (state is not None and _failed_run(x, state)):
                 out.append(x)
     return out
 

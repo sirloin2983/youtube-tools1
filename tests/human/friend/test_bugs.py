@@ -238,6 +238,19 @@ class BugsTest(unittest.TestCase):
         open(os.path.join(self.sync, "出力", rid + "__題.zip"), "w").close()
         self.assertEqual(B.delivered(self.sync, self.app, rid), "出力 にもう置いてあります")
 
+    def test_cancelled_run_is_read_as_cancelled(self):
+        """新しい友人のアプリの run.json の cancelled(取り消した依頼)は「作れた」と読まない。パック 0 本なら取り消しと答える
+        (新しい道具の根っこの直し 段 7: 取り消した依頼が done から cancelled になる)。"""
+        rid = "20261025-010203-cccccc"
+        run = os.path.join(self.app, "friend-returns", "2026-10", rid, "r1")
+        os.makedirs(run)
+        with open(os.path.join(run, "run.json"), "w", encoding="utf-8") as f:
+            json.dump({"state": "cancelled", "packs": []}, f)
+        self.assertEqual(B.delivered(self.sync, self.app, rid), "友人の PC で取り消されました")
+        with open(os.path.join(run, "run.json"), "w", encoding="utf-8") as f:
+            json.dump({"state": "cancelled", "packs": ["題_pack"]}, f)
+        self.assertEqual(B.delivered(self.sync, self.app, rid), "友人の PC で作った結果が届いています")
+
     def test_takeover_skips_already_delivered(self):
         rid = "20261025-010203-bbbbbb"
         os.makedirs(os.path.join(self.app, "logs"))
