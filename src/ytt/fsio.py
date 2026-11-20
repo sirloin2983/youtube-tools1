@@ -571,6 +571,33 @@ def try_lock(path):
         return None
 
 
+def is_locked(path):
+    """ほかのプロセスが path の印(try_lock と同じ先頭の 1 バイト)を持っているか。ファイルが無い・開けない時は偽(作らない)。
+    Windows では印を取らずに、頭の 1 バイトを読めるかで見る(印のある所は、持ち主でないファイルの口から読めない)。試しに取ると、
+    その一瞬に起きた持ち主(新しい道具の入口は 1 回だけ取りに行く)が「二重」で終わるため。開くのを断られた時・読むのを断られた時は持っていると見る。
+    ほかの OS(flock は読むのを止めない)は試しに取ってすぐ外す"""
+    if not os.path.isfile(path):
+        return False
+    try:
+        f = open(path, "rb" if os.name == "nt" else "r+b")
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    try:
+        if os.name == "nt":
+            f.read(1)
+            return False
+        import fcntl
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        return False
+    except OSError:
+        return True
+    finally:
+        f.close()
+
+
 def unlock(f):
     """try_lock の印を外して閉じる(None なら何もしない)"""
     if f is None:
