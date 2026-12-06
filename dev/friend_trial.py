@@ -27,7 +27,7 @@ from human.friend import trials  # noqa: E402
 from ytt import datadir, fsio  # noqa: E402
 
 DAYS = 14   # この日数を過ぎた束は、まだ始めていない PC では動かない
-WORK_MB = 1024   # 試しの作業の物(動画・ffmpeg の取り直し)に要る分
+WORK_MB = 1024   # 試しの作業の物(作った動画など)に要る分
 
 
 def default_out():
