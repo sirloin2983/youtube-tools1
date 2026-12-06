@@ -1955,6 +1955,25 @@ class ApiTest(Base):
         s = self.view_row(rid)["steps"]
         self.assertEqual((s["label"], s["index"], s["total"]), ("切り抜き", 1, 2))   # 区間があれば「見どころを探す」を数えない
 
+    def test_trial_waits_for_everything_of_the_friend(self):
+        """裏の試し: 処理・録画・予約・アーカイブ待ち・入れ替え・準備の間は譲り、閉じる時に止める。試しが動いていても state は変わらない"""
+        self.assertFalse(self.app.trial_wait())
+        none = {"reserved": 0, "archiveWait": 0, "soon": False}
+        for name, value in (("busy", True), ("recording_count", 1), ("holdings", dict(none, reserved=1)), ("holdings", dict(none, archiveWait=1)),
+                            ("update_version", "9.9.9"), ("setup_done", False)):
+            with mock.patch.object(self.app, name, lambda value=value: value):
+                self.assertTrue(self.app.trial_wait(), name)
+        for obj, name, value in ((self.app, "update_requested", True), (self.app.upgrade, "rollback", {"to": "0.1"}), (self.app, "engine", None)):
+            with mock.patch.object(obj, name, value):
+                self.assertTrue(self.app.trial_wait(), name)
+        before = self.app.state()
+        self.app.trial._job = mock.Mock()
+        job = self.app.trial._job
+        self.assertEqual(self.app.state(), before)
+        self.app.shutdown()
+        job.close.assert_called_once()
+        self.assertTrue(self.app.trial_wait())
+
     def test_shutdown_says_bye_only_under_exe(self):
         with mock.patch.object(S, "say") as said:
             self.app.shutdown()

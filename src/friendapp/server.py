@@ -75,7 +75,7 @@ if SRC not in sys.path:
 from flow import colors_api as _colors_api, placement as _placement, runqueue as _runqueue  # noqa: E402
 from ytt import appwindow as _appwindow, autorestart as _autorestart, clientlog_rule as _clientlog_rule, fsio as _fsio, gpuinfo as _gpuinfo, httpsec, version as _version  # noqa: E402
 from friendapp import api as _api, diag as _diag, inbox as _inbox, places as _places, settings as _settings, setup as _setup, streams as _streams, sync as _sync  # noqa: E402
-from friendapp import oplog as _oplog, report as _report, tidy as _tidy, upgrade as _upgrade, ytdlp_update as _ytdlp_update  # noqa: E402
+from friendapp import oplog as _oplog, report as _report, tidy as _tidy, trial as _trial, upgrade as _upgrade, ytdlp_update as _ytdlp_update  # noqa: E402
 
 APP_ID = "ytt-friend"
 DEFAULT_PORT = 8720
@@ -640,6 +640,7 @@ class FriendApp:
                                version=_version.VERSION, clock=clock, log=self.log)
         self.pick_folder = pick_folder_dialog   # フォルダを選ぶ窓の口(テストと見本は差し替える = 本物の窓を出さない)
         # 配信の一覧(F3-2。キー無し = 名簿の channel・RSS・動画のページ)。糸を起こすのは main だけ(テストと見本は fetch を差し替える)
+        self.trial = _trial.Trial(places, self.trial_wait, self.sync, self.diag, clock=clock, log=self.log, disk_min=_disk_min)   # 次のアプリの部品を裏で試す係
         self.streams = _streams.Streams(os.path.join(places["friend"], STREAMS_NAME), clock=clock, log=self.log)
         self.inbox.stream_info = lambda vid: self.streams.lookup(vid)   # 受け取った物の置き場所の日付・段の見出し(C-3-8)
 
@@ -860,6 +861,14 @@ class FriendApp:
             return "ライブを録画しています" if st["recording"] else "予約の配信を待っています"
         return st["label"] or ("初回の準備をしています" if st["setup"] else "処理しています")
 
+    def trial_wait(self):
+        """裏の試し(friendapp/trial)が譲る時か: 準備・処理・順番待ち・録画・予約・アーカイブ待ち・Dropbox の上げ下ろし・入れ替え待ち・閉じる途中"""
+        if self.closing.is_set() or self.engine is None or self.prep["state"] != "ready" or self.setup.awake() or not self.setup_done():
+            return True
+        hold = self.holdings()
+        return bool(self.busy() or self.recording_count() or hold["reserved"] or hold["archiveWait"] or self.update_requested or self.upgrade.rollback
+                    or self.update_version())
+
     def auto_update(self):
         """新しい版を入れてあり、何も処理していないとき、exe に入れ替えを頼む([更新する] を押したのと同じ。1 版につき 1 回 = 試す版を先に書く。
         起動できなければ exe が前の版へ戻し bad に入れる)。決め方は入口の自動の起動し直しと同じ ytt/autorestart -> 頼んだか"""
@@ -1001,6 +1010,7 @@ class FriendApp:
         self.closing.set()
         if (os.environ.get(HOST_ENV) or "").strip():   # exe に「止めてと言われて終わる」と知らせる(起こし直さない。窓の外から止めたときも)
             say(json.dumps({"event": "bye"}))
+        self.trial.stop()
         self.setup.cancel()   # 取っている途中なら止める(取れた分は .part に残り、次は続きから)
         self.sync.stop()
         self.streams.stop()
@@ -1017,6 +1027,15 @@ def _machine_device():
         return _machine.get("device")
     except (OSError, ValueError):
         return "vulkan"
+
+
+def _disk_min():
+    """残しておく空き(GB。この PC の設定)"""
+    from flow import machine as _machine
+    try:
+        return float(_machine.get("diskMinGB"))
+    except (OSError, ValueError, TypeError):
+        return _machine.DISK_MIN_GB
 
 
 def make_logger(path):
@@ -1121,6 +1140,7 @@ def main(argv=None):
     threading.Thread(target=app.watch, name="friend-watch", daemon=True).start()
     threading.Thread(target=app.sync.loop, name="friend-sync", daemon=True).start()   # Dropbox の同期(鍵が無ければ何もしない)
     threading.Thread(target=app.sync.watch, name="friend-sync-watch", daemon=True).start()   # Dropbox の変化を長く待ってすぐ同期(sync.WATCH)
+    app.trial.start()   # 次のアプリの部品を裏で試す(exe から開いた時だけ)
     app.streams.start()   # 配信の一覧(F3-2)
     if not a.no_open:
         open_window(pl["friend"], url, log)

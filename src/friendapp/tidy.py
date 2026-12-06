@@ -45,7 +45,7 @@ ROTATED_LOGS = ("friendapp.log.1", "launcher.log.old", "autorun-runs.jsonl.1", "
 CASE_MARKS = (("作業用", "case.json"), ("作業用", ".studio-id"))   # アプリが作った作業のフォルダの印
 SKIP_IN_CASES = (TRASH_NAME, "ライブの録画")                      # 一時保管の中で見ない(ごみ箱・録画の部品の物)
 KNOWN_HOME = set(LAUNCHER_FILES) | {"config.json", "keys.json", "fetch.json", "members.json", "app-versions.json", "src", "python", "tools", "data",
-                                    "作業", TRASH_NAME, "FriendApp-はじめに.txt", "manifest.json", "INSTALL.txt"}
+                                    "作業", "trial", TRASH_NAME, "FriendApp-はじめに.txt", "manifest.json", "INSTALL.txt"}
 KINDS = {   # 種類: (画面の言葉, 扱い, 消し方)
     "old-exe": ("前の版の exe の残り", "auto", "delete"),
     "update-leftover": ("更新の取り残し", "auto", "delete"),

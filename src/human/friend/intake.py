@@ -48,6 +48,7 @@ from ytt import colors, fsio, names as ytt_names, normalize, schemas, studio_env
 from . import live_requests  # noqa: E402  (ライブ配信の依頼の設定の検査と一覧の文。結びつきは入口が live_begin= で渡す Live.submit_request が書く。2-15)
 from . import bugs  # noqa: E402  (友人の不具合の書き出し 診断\ の *.state.json を仕分けて、要対応なら AI を起こす。10-25)
 from . import pubqueue  # noqa: E402  (友人の zip を配る待ちの列と 3 時間ごとの配る回。10-25)
+from . import trials  # noqa: E402  (友人の PC の裏の試しの結果をコピーする)
 from . import upwatch  # noqa: E402  (友人のアプリの更新の見張り: 配った版・友人の今の版・起動できなかった の知らせ。10-25)
 from . import notify  # noqa: E402  (友人の知らせ(見張り・不具合・AI の結果)をまとめ役のセッションへ 1 通にまとめて届ける。10-25)
 from . import returns  # noqa: E402  (友人の送り返し 送り返し\ の zip と採否を app/friend-returns へ並べる。F1 の F2)
@@ -517,6 +518,7 @@ class Intake:
         base = self.new_host or owner.new_host_dir()
         returns.scan(folder, self.data_dir, self.clock, self.log, feedback=self.feedback)   # 送り返し\(友人の PC の ② の結果と採否。F1 の F2)
         bugs.scan(folder, self.data_dir, self.clock, self.log, new_host=base, takeover=mine)   # 診断\ の不具合の書き出し
+        trials.scan(folder, self.data_dir, self.log)   # 診断\ の裏の試しの結果(友人の PC で次のアプリの部品を試した物)
         self._watch_host(None if mine else base)
         upwatch.scan(folder, self.data_dir, self.clock, self.log)   # 更新の見張り
         notify.tick(self.data_dir, self.clock, self.log)   # 上の見張りが書いた知らせをまとめ役へ

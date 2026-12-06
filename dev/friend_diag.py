@@ -89,7 +89,7 @@ def is_error(d):
         return (d.get("request") or {}).get("state") == "error"
     if kind == "live":
         return (d.get("outcome") or {}).get("state") not in ("arrived", "done")
-    return kind not in ("preview", "update")
+    return kind not in ("preview", "update", "trial")
 
 
 def live_lines(d, full=False):
