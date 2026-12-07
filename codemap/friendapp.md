@@ -30,8 +30,8 @@
   - 名前: `classify` :106・`waiting_message` :129・`retry_note` :139・`stage` :181・`eta` :229・`slow` :248・`text` :266
 - **report.py** (751 行) — 友人のアプリの状態の書き出しと、そのきっかけ(形の正は notes:今の道具の仕様/友人の不具合の自動対応.md。受け取り側はユーザーの PC の別の部品)。
   - 名前: `fit` :63・`judge` :91・`live_cands` :132・`dir_bytes` :155・`class Reporter` :169
-- **server.py** (1142 行) — 友人の玄関(資料の git:before-1028-cleanup:docs/design/friend-history.md の 7 章)。友人の PC の 2 つ目の玄関(ユーザーの PC は src/app/server.py)。
-  - 名前: `save_dir` :125・`open_folder` :134・`pick_file_dialog` :150・`pick_folder_dialog` :190・`page_token` :227・`inject_meta` :234・`class Handler` :241・`client_log_line` :558・`class Server` :564・`class FriendApp` :586・`make_logger` :1022・`say` :1062・ほか 2
+- **server.py** (1162 行) — 友人の玄関(資料の git:before-1028-cleanup:docs/design/friend-history.md の 7 章)。友人の PC の 2 つ目の玄関(ユーザーの PC は src/app/server.py)。
+  - 名前: `save_dir` :125・`open_folder` :134・`pick_file_dialog` :150・`pick_folder_dialog` :190・`page_token` :227・`inject_meta` :234・`class Handler` :241・`client_log_line` :558・`class Server` :564・`class FriendApp` :586・`make_logger` :1041・`say` :1081・ほか 2
   - 受ける口: `/api/friend/client-log` :114・`/api/friend/state` :281・`/api/friend` :281・`/api/ping` :283・`/api/friend/inbox` :285・`/api/friend/tidy` :290・`/api/friend/update` :292・`/api/friend/setup` :294・`/api/friend/peek` :300・`/api/friend/player` :305・`/api/friend/receive` :307・`/api/friend/media` :310・`/api/friend/settings` :321・`/api/friend/streams` :323・`/api/flow/status` :325・`/api/friend/upload` :340・`/api/friend/peek-live` :386・`/api/friend/ops` :392・`/api/friend/send` :398・`/api/friend/pick-file` :403・`/api/friend/decide` :411・`/api/friend/undo` :413・`/api/friend/hold` :415・`/api/friend/files` :419・`/api/friend/report` :421・`/api/friend/prefs` :423・`/api/friend/retry` :426・`/api/friend/cancel` :430・`/api/friend/local` :434・`/api/friend/open` :438・`/api/friend/update/apply` :451・`/api/friend/update/now` :457・`/api/friend/streams/refresh` :462・`/api/friend/settings/key` :470・`/api/friend/pick-folder` :475・`/api/friend/notice-seen` :487・`/api/shutdown` :493・`/api/flow/submit` :497・`/api/flow/cancel` :506・`/api/ytt/streamer-colors` :510・`/api/ytt/client-log` :512
 - **settings.py** (321 行) — 友人の玄関の ⚙(資料の git:before-1028-cleanup:docs/design/friend-history.md の 7 章)。
   - 名前: `class SettingsError` :45・`clean_key` :50・`looks_like_key` :54・`judge` :59・`probe_key` :87・`check_key` :101・`keys_path` :109・`load_key` :113・`save_key` :118・`check_folder` :127・`class Settings` :152
@@ -47,6 +47,8 @@
   - 名前: `keep_floor` :76・`class Tidy` :154・`prune_old_files` :590・`prune_diag` :608
 - **toolcheck.py** (152 行) — 友人の PC の初回の準備の最後の「道具を動かして確かめる」(F3-5。notes:plan/done/f1-friend-requirements.md の C-5-2・C-0)。
   - 名前: `run_cmd` :27・`check_tool` :38・`check_tools` :54・`make_wav` :59・`whisper_run` :69・`check_whisper` :77・`haas_run` :102・`check_haas` :113・`signature` :138・`failed` :150
+- **trial.py** (507 行) — 裏で試す係(12-07 ユーザーの決め): 次のアプリの部品を、友人の操作なしで、今のアプリが開いている間に 1 つずつ試し、結果だけを診断(kind trial)で送る。
+  - 名前: `class Yield` :55・`class Broken` :59・`check_latest` :63・`read_manifest` :76・`child_env` :90・`clip` :104・`fit` :115・`start` :132・`class Trial` :150
 - **upgrade.py** (525 行) — 友人のアプリの更新の決まり(いつ入れ替えるか・重要な直し・新しい版の確かめと戻し・心拍・固まり)。
   - 名前: `vt` :60・`wait_reason` :67・`verify_sec` :84・`typical` :92・`beat_doc` :98・`class Upgrade` :108
 - **voicesend.py** (124 行) — 友人の PC から送る声の材料(10-24 夜。ユーザー「誰の声をメンバー全員分」。案 = 資料の git:before-1028-cleanup:plan/声の材料を友人のPCから-1024.md)。
@@ -91,6 +93,7 @@
 - tests/friendapp/test_sync.py — src/friendapp/sync.py のテスト(本物の Dropbox につながない = 偽の io。受信箱は本物の一時フォルダ)。
 - tests/friendapp/test_tidy.py — フォルダの整理(friendapp/tidy.py)のテスト。一時フォルダに見本のアプリのフォルダを作る(本物の友人のフォルダ・作業データには触らない)。
 - tests/friendapp/test_toolcheck.py — src/friendapp/toolcheck.py と places の道具の置き方(F3-5)のテスト。本物の道具・文字起こし・ネットは動かさない(偽の run・偽の transcribe)。
+- tests/friendapp/test_trial.py — src/friendapp/trial.py(裏で試す係)と dev/friend_trial.py・src/human/friend/trials.py のテスト。作り物の束・鍵・Dropbox だけを使う。
 - tests/friendapp/test_upgrade.py — src/friendapp/upgrade.py(更新の決まり: いつ入れ替える・重要な直し・確かめと戻し・戻す印・取り消し・心拍・直しの版のやり直し・固まり)の境目のテスト。
 - tests/friendapp/test_voicesend.py — 友人の PC から送る声の材料の通し(src/friendapp/voicesend.py → src/human/friend/voicein.py。10-24 夜)。
 - tests/friendapp/test_ytdlp_update.py — src/friendapp/ytdlp_update.py(yt-dlp をいつも新しく)のテスト。ネットと yt-dlp は偽物(偽の http・偽の run)。

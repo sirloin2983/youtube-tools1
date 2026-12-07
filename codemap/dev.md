@@ -33,6 +33,8 @@
   - 名前: `class Preflight` :84・`class Report` :88・`free_port` :114・`link_or_copy` :120・`unpack` :129・`break_fetch` :148・`place_models` :158・`mirror_map` :182・`lay_shim` :198・`friend_env` :209・`fake_media` :239・`check_imports` :246・ほか 38
 - **friend_preflight_shim.py** (287 行) — 配る前の検査(dev/friend_preflight.py)の通信の差し替え。検査が、展開した写しの python/Lib/site-packages/sitecustomize.py として置く
   - 名前: `install` :262
+- **friend_trial.py** (158 行) — 友人の PC で次のアプリの部品を裏で試す束を、署名して置く・取り下げる・結果を読む(ユーザーの PC。係は src/friendapp/trial.py)。
+  - 名前: `default_out` :33・`inspect` :40・`publish` :71・`withdraw` :91・`lines_of` :102・`results` :119・`main` :127
 - **friend_worktime.py** (176 行) — 友人の作業の時刻の集計(新機能 D・10-23。資料の git:before-1028-cleanup:plan/人の作業なしの候補-1023.md の D)。ユーザーの PC で流す。作業データは読むだけ。
   - 名前: `data_root` :33・`verdicts` :45・`delivered` :62・`streamers` :82・`shorts` :97・`collect` :112・`main` :150
 - **guard_hook.py** (431 行) — Claude Code の PreToolUse のフック: 事故のもとになる操作を機械が断る。標準ライブラリだけ・速く。

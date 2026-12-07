@@ -47,12 +47,12 @@
 ## src/human/friend/
 
 - **__init__.py** (2 行) — ③ 友人: 受付(Dropbox)→ まとめて実行(②)に流す → 届ける。友人の返事・送り返し・ライブの依頼の結びつき
-- **bugs.py** (702 行) — ③ 人の層: 友人の PC の不具合の書き出しを受け取って仕分けし、要対応があれば Claude Code を画面なしで 1 回起こす(10-25 ユーザーの OK。
-  - 名前: `guide_for` :159・`bugs_dir` :169・`parse` :177・`triage` :190・`kind_of` :224・`context` :254・`wrap` :273・`records` :292・`scan` :302・`delivered` :370・`guard` :426・`friend_first` :443・ほか 5
+- **bugs.py** (709 行) — ③ 人の層: 友人の PC の不具合の書き出しを受け取って仕分けし、要対応があれば Claude Code を画面なしで 1 回起こす(10-25 ユーザーの OK。
+  - 名前: `guide_for` :159・`bugs_dir` :169・`parse` :177・`triage` :190・`kind_of` :224・`context` :254・`wrap` :273・`records` :292・`scan` :302・`delivered` :370・`guard` :433・`friend_first` :450・ほか 5
 - **friend_feedback.py** (99 行) — 友人の「要らない」を PC 側で片付ける(notes:docs/spec/friend.md の 2-14。ユーザー「不採用の場合こちらにフィードバック」)。
   - 名前: `record_delivery` :22・`find_delivery` :27・`apply` :63
-- **intake.py** (894 行) — 友人からの依頼の受付(notes:docs/spec/friend.md)。
-  - 名前: `configured_folder` :95・`out_dir_of` :106・`submit_urls` :111・`submit_file` :135・`youtube_id` :145・`parse_lines` :151・`decode_text` :177・`probe_video` :191・`youtube_info` :203・`parse_ranges` :251・`class Intake` :280
+- **intake.py** (896 行) — 友人からの依頼の受付(notes:docs/spec/friend.md)。
+  - 名前: `configured_folder` :96・`out_dir_of` :107・`submit_urls` :112・`submit_file` :136・`youtube_id` :146・`parse_lines` :152・`decode_text` :178・`probe_video` :192・`youtube_info` :204・`parse_ranges` :252・`class Intake` :281
 - **live_requests.py** (22 行) — 友人のライブ配信の依頼と録画の結びつき(notes:docs/spec/friend.md の 2-15)。
   - 名前: `settings_label` :19
 - **notify.py** (228 行) — 友人の不具合・更新の知らせを、ツールが読んだその時にまとめ役のセッションへ届ける「知らせだけの軽い起こし」(10-25 ユーザーの決め)。
@@ -63,6 +63,8 @@
   - 名前: `items` :53・`hold_of` :59・`set_hold` :65・`add` :79・`take` :87・`changes` :96・`slot_of` :101・`tick` :107
 - **returns.py** (504 行) — ③ 人の層: 友人からの送り返しを受け取って並べる(F1 の F2。資料の git:before-1028-cleanup:docs/design/f1-build.md の (f1d))。
   - 名前: `returns_dir` :60・`extract` :98・`parse_verdict` :132・`parse_notice` :187・`scan` :222・`recent_notices` :430・`iter_requests` :469
+- **trials.py** (47 行) — 友人の PC の裏の試し(friendapp/trial)の結果を、3 日で消える 診断\ から作業データの app/friend-trials/<試しの id>.json へコピーする(12-07)。
+  - 名前: `scan` :18
 - **upwatch.py** (166 行) — ③ 人の層: 友人のアプリの更新の見張り(ユーザーの PC。友人のアプリの更新の決め・10-25 ユーザーの OK。notes:plan/友人の不具合の自動対応-1025.md の「更新」)。
   - 名前: `published` :54・`friend_now` :69・`last_seen` :91・`alerts` :104・`add_alert` :111・`scan` :121
 - **voicein.py** (143 行) — 友人の PC から届いた声の材料の受け取り(10-24 夜。作る側 = friendapp/voicesend。案 = 資料の git:before-1028-cleanup:plan/声の材料を友人のPCから-1024.md)。
