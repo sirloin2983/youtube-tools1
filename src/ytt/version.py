@@ -13,7 +13,7 @@
 import os
 import re
 
-VERSION = "0.99.459"
+VERSION = "0.99.460"
 
 _RE = re.compile(r'^VERSION\s*=\s*"([^"]+)"', re.M)
 
